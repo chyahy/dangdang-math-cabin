@@ -1321,6 +1321,7 @@
         <div class="gameShelfPanel">
             <h2 class="gameShelfTitle">课堂游戏</h2>
             <nav id="gameShelfList" class="gameShelfList" aria-label="选择游戏">
+                <a class="gameShelfLink" href="flag-detective/"><span class="gameShelfIcon"><img src="portal-assets/game-flag-detective.webp" alt="" width="32" height="20"></span><span>旗语小侦探</span><span class="gameShelfGo">›</span></a>
                 <a class="gameShelfLink" href="pythagoras/"><span class="gameShelfIcon">a²</span><span>勾股定理 · 看见证明</span><span class="gameShelfGo">›</span></a>
                 <a class="gameShelfLink" href="juice-fractions/"><span class="gameShelfIcon">1/12</span><span>乐乐喝果汁</span><span class="gameShelfGo">›</span></a>
                 <a class="gameShelfLink" href="magic-24/game.html"><span class="gameShelfIcon">24</span><span>24点游戏</span><span class="gameShelfGo">›</span></a>
@@ -1363,7 +1364,7 @@
     <script>
         (function () {
             'use strict';
-            const PAGE_VERSION = '2026.11.13.6';
+            const PAGE_VERSION = '2026.12.12.1';
 
             async function refreshWhenSiteUpdates() {
                 if (!/^https?:$/.test(location.protocol)) return;
@@ -4184,6 +4185,59 @@
                 geometryPrompt.style.top = ((-.5 * geometryScreenPos.y + .5) * innerHeight) + 'px';
                 geometryPrompt.classList.toggle('visible', visible);
             }
+
+            /* 二楼床边的信号旗架，沿用小屋的悬停、靠近和第一人称交互。 */
+            const FLAG_HOME = V(-3.69, FY + 1.25, -1.94);
+            const flagRack = new THREE.Group();
+            flagRack.name = 'flag-detective-entrance';
+            flagRack.position.copy(FLAG_HOME);
+            flagRack.rotation.y = Math.PI / 2;
+            scene.add(flagRack);
+            const rackPart = (shape, color, x, y, z, parent = flagRack) =>
+                put(new THREE.Mesh(shape, new THREE.MeshBasicMaterial({color, side: THREE.DoubleSide})),
+                    x, y, z, 0, 0, 0, parent);
+            rackPart(new THREE.BoxGeometry(1.12,.34,.15), 0x674633, 0,0,-.13);
+            rackPart(new THREE.BoxGeometry(1.04,.27,.06), 0x175685, 0,0,-.04);
+            const signalPoles = [-1,1].map(side => {
+                const pole = new THREE.Group();
+                pole.position.set(side*.085,-.06,.06);
+                flagRack.add(pole);
+                rackPart(new THREE.CylinderGeometry(.028,.035,1.04,10),0xffcb68,0,.34,0,pole);
+                rackPart(new THREE.SphereGeometry(.052,10,8),0xfaa634,0,.87,0,pole);
+                const cloth = new THREE.PlaneGeometry(.5,.5);
+                cloth.rotateY(side < 0 ? Math.PI : 0);
+                // 两个三角形独立着色，远看也能分辨红黄对角线。
+                cloth.clearGroups();
+                cloth.addGroup(0,3,0);
+                cloth.addGroup(3,3,1);
+                const colors = [0xff3423,0xffe028].map(value =>
+                    new THREE.MeshBasicMaterial({color:value,side:THREE.DoubleSide}));
+                put(new THREE.Mesh(cloth,colors),side*.26,.59,0,0,0,0,pole);
+                pole.rotation.z = -side*.54;
+                rackPart(new THREE.SphereGeometry(.049,8,6),0xffdb7a,side*.43,0,.012);
+                return pole;
+            });
+            flagRack.userData.aimLabel = '挥动红黄旗，进入旗语小侦探';
+            flagRack.userData.sfx = 'magic';
+            let flagTimer = null;
+            function enterFlags(sound = true) {
+                if (flagTimer !== null) return;
+                if (sound) SND.play('magic');
+                const destination = location.protocol === 'file:' ?
+                    'https://dangdanglaoshi.cn/flag-detective/' : new URL('flag-detective/', location.href).href;
+                flagTimer = setTimeout(() => { location.href = destination; }, geometryReduceMotion ? 0 : 545);
+            }
+            function waveFlags(time) {
+                const angle = geometryReduceMotion ? .54 : flagTimer !== null ?
+                    .66 + Math.sin(time*15)*.29 : .54 + Math.sin(time*2.4)*.04;
+                signalPoles[0].rotation.z = angle;
+                signalPoles[1].rotation.z = -angle;
+            }
+            regMagic(flagRack, () => enterFlags(false));
+            addEventListener('pageshow', () => {
+                clearTimeout(flagTimer);
+                flagTimer = null;
+            });
 
             /* —— 乐乐喝果汁：二楼左墙的小饮品实验架，入口文字按悬停/靠近显示 —— */
             const JUICE_HOME=V(-3.67,FY+.85,.65),juiceG=new THREE.Group();
@@ -9640,6 +9694,7 @@
             function toggleLamp() { lampLit = !lampLit; SND.play('lamp'); }
             const fireMagic = o => { SND.play(o.userData.sfx || 'toggle'); o.userData.onClick(); };
             const interactables = [
+                { root: flagRack, x: FLAG_HOME.x, z: FLAG_HOME.z, minY: FY-.4, maxY: FY+1.5, r: 1.9, label: flagRack.userData.aimLabel, act: enterFlags },
                 { root: juiceG, x: JUICE_HOME.x, z: JUICE_HOME.z, minY: FY-.4, maxY: FY+1.5, r: 1.7, label: '拿起果汁杯，进入乐乐喝果汁', act: () => openJuiceLesson(true) },
                 { root: deckG, prompt: deckPrompt, x: DECK_HOME.x, z: DECK_HOME.z, minY: FY-.4, r: 1.7, label: '拿起纸牌，进入24点游戏', act: start24PointGame },
                 { root: factorMachineG, prompt: factorPrompt, x: FACTOR_HOME.x, z: FACTOR_HOME.z, minY: FY-.4, r: 1.6, label: '启动质因数分解机', act: () => startFactorPractice(true) },
@@ -11383,6 +11438,7 @@
                 updateMultiplePrompt();
                 updateMathCamp(dt,time);
                 updateRotationBoard(dt,time);
+                waveFlags(time);
                 updateSliceLab(dt,time);
                 updateSolidGeometry(dt,time);
                 updateNumberLine(dt,time);

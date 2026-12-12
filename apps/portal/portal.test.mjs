@@ -6,8 +6,8 @@ import {fileURLToPath} from 'node:url';
 import {GAMES} from './catalog.mjs';
 const repo=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'../..'),site=path.join(repo,'site');
 test('Every catalog item has an existing game, unique cover, and real rendered link',async()=>{
-  assert.equal(new Set(GAMES.map(g=>g.id)).size,17);
-  assert.equal(new Set(GAMES.map(g=>g.image)).size,17);
+  assert.equal(new Set(GAMES.map(g=>g.id)).size,18);
+  assert.equal(new Set(GAMES.map(g=>g.image)).size,18);
   const html=await fs.readFile(path.join(site,'games/index.html'),'utf8');
   for(const game of GAMES){
     await fs.access(path.join(site,game.path,game.path.endsWith('/')?'index.html':''));
@@ -35,8 +35,23 @@ test('Original game routes and their return integration remain present',async()=
   assert(cabin.includes(`const PAGE_VERSION = '${version}'`));
 });
 test('Catalog categories retain every game exactly once',()=>{
-  assert.equal(GAMES.filter(g=>g.category==='numbers').length,8);
+  assert.equal(GAMES.filter(g=>g.category==='numbers').length,9);
   assert.equal(GAMES.filter(g=>g.category==='geometry').length,8);
   assert.equal(GAMES.filter(g=>g.category==='language').length,1);
   assert(GAMES.every(g=>['numbers','geometry','language'].includes(g.category)));
+});
+
+test('Flag detective connects the gallery, shortcut and both cabin interaction modes', async () => {
+  const game = GAMES.find(g => g.id === 'flags');
+  assert.equal(game.path, 'flag-detective/');
+  assert.equal(game.category, 'numbers');
+  const cabin = await fs.readFile(path.join(site, 'cabin.html'), 'utf8');
+  for (const hook of ['class="gameShelfLink" href="flag-detective/"', 'flag-detective-entrance',
+    'regMagic(flagRack,', 'root: flagRack', 'waveFlags(time);']) assert(cabin.includes(hook), hook);
+  const html = await fs.readFile(path.join(site, game.path, 'index.html'), 'utf8');
+  assert(html.includes('href="../cabin.html"'));
+  for (const file of ['harbor.mp4', 'harbor.webm', 'poses.webp']) {
+    assert(html.includes(file));
+    await fs.access(path.join(site, game.path, file));
+  }
 });

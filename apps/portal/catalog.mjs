@@ -1,4 +1,5 @@
 export const GAMES = [
+  {id:'flags',title:'旗语小侦探',description:'跟着小旗手学旗语，破译九个动作藏着的悄悄话。试试给同一个符号换个约定，看看计算结果怎么变。',category:'numbers',image:'game-flag-detective.webp',path:'flag-detective/'},
   {id:'pythagoras',title:'勾股定理 · 看见证明',description:'分步控制拼接、梯形、等积变换与相似证明，在真实几何中看懂面积关系。',category:'geometry',image:'game-pythagoras.svg',path:'pythagoras/'},
   {id:'juice',title:'乐乐喝果汁',description:'选一口、兑满水，对照两只杯子，看懂果汁与水的分数变化。',category:'numbers',image:'game-juice.svg',path:'juice-fractions/'},
   {id:'mathkingdom',title:'数学王国',description:'计算赢金币，选购像素军队，展开双人运算攻城战。',category:'numbers',image:'game-mathkingdom.webp',path:'math-kingdom/'},
