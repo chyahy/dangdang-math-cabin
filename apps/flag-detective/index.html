@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="zh-CN">
 <head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">
-<link rel="icon" href="../portal-assets/brand.webp" type="image/webp"><title>旗语小侦探 · 海上来信</title>
+<link rel="icon" href="../portal-assets/brand.webp" type="image/webp"><title>旗语小侦探 · 海上交流事故</title>
 <style>
 :root{--ink:#102f50;--teal:#087d83;--gold:#ffda44;--sky:#e3f6ff;--red:#e94038;--rule:#bedde7;--height:clamp(58px,8vh,88px);font:600 clamp(14px,1.16vw,22px)/1.4 "Microsoft YaHei","PingFang SC",sans-serif;color:var(--ink)}
 *{box-sizing:border-box}
@@ -106,7 +106,8 @@ dialog h2{font-size:1.65em;margin:.4em 0}dialog p{font-size:1.18em}
 @media (pointer:coarse) and (orientation:landscape) and (max-height:580px){.top button,#control button,.slot,nav button,.ico,.arrow{min-height:36px;min-width:36px}.slot{min-width:min(4.1vw,36px)} .set button,.key{min-height:0} #board{min-height:295px} #bar button{min-height:36px}}
 @media(max-width:980px){.room-back{border-radius:50%}}
 button,a{touch-action:manipulation}
-</style></head>
+</style><link rel="stylesheet" href="story.css">
+</head>
 <body>
 <svg width="0" height="0" aria-hidden="true" style="position:absolute"><defs>
 <symbol id="play" viewBox="0 0 24 24"><path d="M6 3 L21 12 L6 21Z" fill="currentColor" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></symbol>
@@ -119,11 +120,30 @@ button,a{touch-action:manipulation}
 <symbol id="grid" viewBox="0 0 24 24"><path d="M3 3h7v7H3zm11 0h7v7h-7zM3 14h7v7H3zm11 0h7v7h-7Z" fill="currentColor"/></symbol>
 </defs></svg>
 <header><div class="row"><a href="../cabin.html" class="room-back" aria-label="返回小屋">← <span>返回小屋</span></a><div class="brand"><svg viewBox="0 0 50 50"><g stroke="#102f50" stroke-width="3.1" stroke-linejoin="round" stroke-linecap="round"><path d="M11 45L17 4"/><path fill="#ffda44" d="M17 5Q27 2 32 7T47 10L43 33Q36 36 28 31T14 28Z"/><path fill="#ff4639" d="M17 5Q27 2 32 7T47 10L14 28Z"/></g></svg>旗语小侦探</div></div>
-<nav><button id="movie" class="on"><span>01</span>动画介绍</button><button id="challenge"><span>02</span>猜旗语</button></nav>
+<nav><button id="drama" class="on"><span>01</span>海上交流事故</button><button id="movie"><span>02</span>动画介绍</button><button id="challenge"><span>03</span>猜旗语</button></nav>
 <div class="buttons"><button class="ico" id="sound" aria-label="静音" title="静音"><svg><use href="#loud"/></svg></button><button id="fullscreen" class="ico" title="全屏" aria-label="全屏"><svg><use href="#full"/></svg></button></div>
 </header>
 <main>
-<section id="stage">
+<section id="theater" aria-label="海上交流事故，教师控制的虚构短剧">
+  <div id="scene">
+    <canvas id="show" width="1920" height="1080" tabindex="0" aria-label="点击或按空格推进下一段，方向键前后切换"></canvas>
+    <div id="loading">正在装载舞台…</div>
+    <button id="begin" class="sun" hidden>▶　开始演出</button>
+    <button id="cue" aria-label="显示播放控制栏" hidden></button>
+    <div id="tools" aria-label="短剧控制栏">
+      <button id="prior" title="上一段（←）">上一步</button>
+      <button id="advance" title="下一段（→）">下一步</button>
+      <output id="progress"></output>
+      <button id="hold">暂停</button>
+      <button id="againScene">重播本段</button>
+      <button id="resetScene" title="从头开始（R）">从头</button>
+      <button id="quiet" title="静音（M）">静音</button>
+      <label>音乐<input id="gain" type="range" aria-label="背景音乐音量" min="0" max="100" value="21"></label>
+      <button id="screen" title="全屏（F）">全屏</button>
+    </div>
+  </div>
+</section>
+<section id="stage" hidden>
 <div class="cinema"><video playsinline preload="metadata" id="film" aria-label="海上旗语介绍动画" poster="../portal-assets/game-flag-detective.webp"><source src="harbor.mp4" type="video/mp4; codecs=&quot;avc1.64001f, mp4a.40.2&quot;"><source src="harbor.webm" type="video/webm"></video><button class="sun" id="start"><svg><use href="#play"/></svg>播放介绍</button></div>
 <div id="bar"><button class="ico" id="switch" aria-label="播放"><svg><use href="#play"/></svg></button><span class="time" id="now">0:00</span><input type="range" min="0" max="13.3" step=".05" value="0" aria-label="播放进度" id="seek"><span class="time" id="total">0:13</span><button id="mode" aria-pressed="false" title="播放包含原示例的完整动画">看完整视频</button><button id="skip" class="sun">开始猜旗语<svg><use href="#fwd"/></svg></button></div>
 </section>
@@ -223,6 +243,7 @@ let formula=['3 ★ 2 = ？','3 ★ 2 = ？','3 ★ 2 = 7','3 ★ 2 = 5'],msg=['
 showDialog(i===3?'换个约定':'定义新运算',formula[i],msg[i],tip[i],['看看约定','揭晓答案','换个约定','回到谜底'][i],()=>i===3?reveal():math(i+1))
 }
 function tab(flag){
+window.playhouse?.hide();
 inGame=flag;$('movie').classList.toggle('on',!flag);$('challenge').classList.toggle('on',flag);$('stage').hidden=flag;$('board').hidden=!flag;window.scrollTo(0,0);
 if(flag){video.pause();focusOn(current)}
 else{if(video.ended||video.currentTime>=endTime()-.12)video.currentTime=0;sync()}
@@ -255,15 +276,17 @@ $('start').onclick=video.onclick=$('switch').onclick=togglePlay;
 video.onplay=()=>{sync();requestAnimationFrame(tick)};
 video.onpause=video.onloadedmetadata=video.onseeked=sync;video.onended=()=>{sync();if(!inGame)tab(true)};
 $('seek').oninput=()=>{video.currentTime=+$('seek').value;sync()};
-$('sound').onclick=()=>{muted=!muted;video.muted=muted;$('sound').innerHTML=icon(muted?'silent':'loud');$('sound').title=muted?'打开声音':'静音';$('sound').setAttribute('aria-label',$('sound').title)};
+$('sound').onclick=()=>{muted=!muted;video.muted=muted;window.playhouse?.volume();$('sound').innerHTML=icon(muted?'silent':'loud');$('sound').title=muted?'打开声音':'静音';$('sound').setAttribute('aria-label',$('sound').title)};
 $('fullscreen').onclick=async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else await document.documentElement.requestFullscreen()}catch{$('fullscreen').title='可按 F11 全屏'}};
 document.onfullscreenchange=()=>{$('fullscreen').title=document.fullscreenElement?'退出全屏':'全屏';$('fullscreen').setAttribute('aria-label',$('fullscreen').title)};
 document.addEventListener('keydown',e=>{
-if(e.ctrlKey||e.metaKey||e.altKey||e.repeat||$('popup').open)return;
+if(!$('theater').hidden||e.ctrlKey||e.metaKey||e.altKey||e.repeat||$('popup').open)return;
 if(!inGame){if(e.code==='Space'&&e.target.tagName!=='INPUT'){e.preventDefault();togglePlay()}return}
 let ch=e.key.toUpperCase();
 if(letterList.includes(ch)&&ch.length===1)choose(ch);
 if(e.key==='ArrowRight'||e.key==='ArrowLeft'){e.preventDefault();focusOn(current+(e.key==='ArrowRight'?1:-1))}
 });
 sync();
-</script></body></html>
+</script>
+<script src="gsap.min.js"></script>
+<script src="story.js"></script></body></html>
