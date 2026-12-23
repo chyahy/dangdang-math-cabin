@@ -1321,6 +1321,7 @@
         <div class="gameShelfPanel">
             <h2 class="gameShelfTitle">课堂游戏</h2>
             <nav id="gameShelfList" class="gameShelfList" aria-label="选择游戏">
+                <a class="gameShelfLink" href="pig-farm/"><span class="gameShelfIcon"><img src="portal-assets/game-pig-farm.webp" alt="" width="32" height="20"></span><span>陈陈老师辞职养猪记</span><span class="gameShelfGo">›</span></a>
                 <a class="gameShelfLink" href="flag-detective/"><span class="gameShelfIcon"><img src="portal-assets/game-flag-detective.webp" alt="" width="32" height="20"></span><span>旗语小侦探</span><span class="gameShelfGo">›</span></a>
                 <a class="gameShelfLink" href="pythagoras/"><span class="gameShelfIcon">a²</span><span>勾股定理 · 看见证明</span><span class="gameShelfGo">›</span></a>
                 <a class="gameShelfLink" href="juice-fractions/"><span class="gameShelfIcon">1/12</span><span>乐乐喝果汁</span><span class="gameShelfGo">›</span></a>
@@ -1364,7 +1365,7 @@
     <script>
         (function () {
             'use strict';
-            const PAGE_VERSION = '2026.12.16.1';
+            const PAGE_VERSION = '2026.12.23.1';
 
             async function refreshWhenSiteUpdates() {
                 if (!/^https?:$/.test(location.protocol)) return;
@@ -4187,6 +4188,61 @@
             }
 
             /* 二楼床边的信号旗架，沿用小屋的悬停、靠近和第一人称交互。 */
+            /* 二楼的小猪秤。轻触后小猪弹起，再打开课堂故事。 */
+            const PIG_HOME = V(3.18, FY + .82, -.54);
+            const pigScale = new THREE.Group(), scalePig = new THREE.Group();
+            pigScale.name = 'pig-farm-entrance';
+            pigScale.position.copy(PIG_HOME);
+            pigScale.rotation.y = -.54;
+            scene.add(pigScale);
+            pigScale.add(scalePig);
+            const pigPart = (geometry, color, x, y, z, parent=scalePig) =>
+                put(new THREE.Mesh(geometry, LITMAT(color)), x, y, z, 0, 0, 0, parent);
+            const pigOval = (color, x, y, z, w, h, d) => {
+                const part = pigPart(new THREE.SphereGeometry(1,16,12),color,x,y,z);
+                part.scale.set(w,h,d);
+                return part;
+            };
+            pigPart(new THREE.CylinderGeometry(.18,.24,.68,12),0xae6740,0,-.41,0,pigScale);
+            pigPart(new THREE.CylinderGeometry(.36,.4,.09,16),0x694737,0,-.775,0,pigScale);
+            pigPart(new THREE.BoxGeometry(.93,.072,.60),0x9b6245,0,-.036,0,pigScale);
+            pigPart(new THREE.CylinderGeometry(.33,.35,.13,24),0x289b97,0,.065,.02,pigScale);
+            pigPart(new THREE.CylinderGeometry(.36,.36,.04,24),0xffd783,0,.15,.02,pigScale);
+            pigPart(new THREE.BoxGeometry(.23,.084,.036),0x142838,0,.069,.36,pigScale);
+            for (const side of [-1,1]) {
+                pigPart(new THREE.BoxGeometry(.04,.034,.01),0x9effc8,side*.04,.07,.381,pigScale);
+                for (const dz of [-.08,.13]) pigOval(0xb85d62,side*.127,.066,dz,.056,.077,.057);
+                const ear = pigOval(0xf87990,side*.206,.42,.035,.087,.13,.055);
+                ear.rotation.z = -side*.71;
+            }
+            pigOval(0xff9da6,0,.266,.01,.265,.233,.222);
+            for (const side of [-1,1]) {
+                pigOval(0x351f28,side*.103,.318,.209,.024,.033,.024);
+                pigOval(0xff607f,side*.148,.248,.19,.042,.025,.016);
+            }
+            pigOval(0xff7189,0,.236,.232,.098,.069,.049);
+            for (const side of [-1,1]) pigOval(0x813043,side*.037,.24,.278,.015,.023,.009);
+            pigScale.userData.aimLabel = '给小猪称重，进入陈陈老师辞职养猪记';
+            pigScale.userData.sfx = 'magic';
+            let pigTimer = null, pigLaunch = 0;
+            function enterPigFarm(sound=true) {
+                if (pigTimer !== null) return;
+                if (sound) SND.play('magic');
+                pigLaunch = performance.now();
+                pigTimer = setTimeout(() => {
+                    location.href = location.protocol === 'file:' ? 'https://dangdanglaoshi.cn/pig-farm/' :
+                        new URL('pig-farm/', location.href).href;
+                }, geometryReduceMotion ? 0 : 520);
+            }
+            function animateScalePig(time) {
+                const progress = pigTimer === null ? 0 : Math.min(1,(performance.now()-pigLaunch)/520);
+                scalePig.position.y = .18 + (geometryReduceMotion ? 0 : .32*Math.sin(progress*Math.PI));
+                scalePig.rotation.z = geometryReduceMotion ? 0 : .063*Math.sin(time*2.45);
+            }
+            regMagic(pigScale, () => enterPigFarm(false));
+            addEventListener('pageshow', () => {clearTimeout(pigTimer);pigTimer=null;});
+
+
             const FLAG_HOME = V(-3.69, FY + 1.25, -1.94);
             const flagRack = new THREE.Group();
             flagRack.name = 'flag-detective-entrance';
@@ -9658,6 +9714,7 @@
                 { x1: BEDX - 0.68, z1: BEDZ - 1.18, x2: BEDX + 0.68, z2: BEDZ + 1.13, top: FY + 0.85, bot: FY }, // 二楼大床
                 { x1: NSX - 0.29, z1: NSZ - 0.26, x2: NSX + 0.29, z2: NSZ + 0.26, top: FY + 0.60, bot: FY },    // 二楼床头柜
                 { x1: TBLX - 1.22, z1: TBLZ - 0.58, x2: TBLX + 1.22, z2: TBLZ + 0.58, top: FY + 0.80, bot: FY }, // 二楼书桌
+                { x1: PIG_HOME.x-.45, z1: PIG_HOME.z-.42, x2: PIG_HOME.x+.45, z2: PIG_HOME.z+.42, top: FY+1.54, bot: FY }, // 二楼小猪秤
                 { x1: SLICE_HOME.x-.77, z1: SLICE_HOME.z-.52, x2: SLICE_HOME.x+.77, z2: SLICE_HOME.z+.52, top: FY+1.82, bot: FY }, // 二楼几何切割台
                 { x1: -2.03, z1: 3.26, x2: -0.77, z2: 3.84, top: FY + 1.95, bot: FY },                 // 二楼衣柜（实心阻挡）
                 { x1: 2.22, z1: 3.53, x2: 2.88, z2: 3.68, top: FY + 1.85, bot: FY },                   // 二楼拱形全身镜（实心阻挡）
@@ -9694,6 +9751,7 @@
             function toggleLamp() { lampLit = !lampLit; SND.play('lamp'); }
             const fireMagic = o => { SND.play(o.userData.sfx || 'toggle'); o.userData.onClick(); };
             const interactables = [
+                { root: pigScale, x: PIG_HOME.x, z: PIG_HOME.z, minY: FY-.4, maxY: FY+1.5, r: 1.75, label: pigScale.userData.aimLabel, act: enterPigFarm },
                 { root: flagRack, x: FLAG_HOME.x, z: FLAG_HOME.z, minY: FY-.4, maxY: FY+1.5, r: 1.9, label: flagRack.userData.aimLabel, act: enterFlags },
                 { root: juiceG, x: JUICE_HOME.x, z: JUICE_HOME.z, minY: FY-.4, maxY: FY+1.5, r: 1.7, label: '拿起果汁杯，进入乐乐喝果汁', act: () => openJuiceLesson(true) },
                 { root: deckG, prompt: deckPrompt, x: DECK_HOME.x, z: DECK_HOME.z, minY: FY-.4, r: 1.7, label: '拿起纸牌，进入24点游戏', act: start24PointGame },
@@ -11438,6 +11496,7 @@
                 updateMultiplePrompt();
                 updateMathCamp(dt,time);
                 updateRotationBoard(dt,time);
+                animateScalePig(time);
                 waveFlags(time);
                 updateSliceLab(dt,time);
                 updateSolidGeometry(dt,time);

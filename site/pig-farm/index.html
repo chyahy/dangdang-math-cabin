@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>陈陈老师辞职养猪记</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#151b21;display:grid;place-items:center;height:100vh;height:100dvh;overflow:hidden;color:#fffaea;font:600 clamp(14px,1.27vw,28px) 'Microsoft YaHei',sans-serif}
+main{position:relative;width:min(100vw,177.77778vh);width:min(100vw,177.77778dvh);aspect-ratio:16/9;overflow:hidden;user-select:none;touch-action:manipulation;isolation:isolate}
+canvas,svg,#veil{position:absolute;width:100%;height:100%;inset:0}canvas{cursor:pointer}svg{pointer-events:none;overflow:hidden;font-family:"Microsoft YaHei","PingFang SC",sans-serif}
+#veil{display:grid;place-items:center;background:#143938;font-size:1.4em} [hidden]{display:none!important}
+button,select{font:inherit;color:inherit;cursor:pointer;padding:.66em .85em;border:0;background:#325553;border-radius:.74em;white-space:nowrap}button:disabled{opacity:.48;cursor:default}
+button:enabled:hover,select:hover{background:#436c64}button:focus-visible,select:focus-visible{outline:solid #ffdf82}
+#forward,#auto[aria-pressed=true]{background:#ffca52;color:#432514}
+nav{position:absolute;bottom:2%;left:50%;transform:translate(-50%,130%);opacity:0;pointer-events:none;transition:transform .22s,opacity .2s;display:flex;gap:.38em;padding:.55em;background:#102f30f5;border:1px solid #fffae84d;align-items:center;max-width:98%;width:max-content;border-radius:1.1em;flex-wrap:wrap;justify-content:center;box-shadow:0 8px 24px #30170840}
+nav.on,nav:focus-within{transform:translate(-50%,0);opacity:1;pointer-events:auto}
+output{margin:0 .4em;white-space:nowrap;color:#ffe193;font-variant-numeric:tabular-nums}
+dialog{background:#143937;color:#fff3d9;border:2px solid #ffdf9e;border-radius:1.25em;width:min(90vw,36em);max-height:90dvh;padding:1.1em}dialog::backdrop{background:#10242ea6}
+h2{font-size:1.22em;margin:.2em 0 1em}#sliders{display:grid;grid-template-columns:1fr 1fr;gap:1em}label{display:flex;justify-content:space-between;align-items:center;gap:.4em}input{accent-color:#ffca52;width:55%;height:1.45em}#done{margin-top:1.2em;float:right}#choose{width:10.6em}
+@media(max-width:970px){nav{font-size:13px;gap:.25em;padding:.4em}button,select{padding:.7em .55em}}@media(max-width:680px){#choose{width:9.6em}nav{font-size:11px}#sliders{grid-template-columns:1fr}}
+
+.room-back{position:absolute;top:2%;left:1.4%;display:inline-flex;align-items:center;justify-content:center;padding:0 1em;min-height:42px;background:#113f40ed;color:#fff8db;text-decoration:none;border-radius:2em;box-shadow:0 3px 0 #0a2732;transition:opacity .2s}
+.room-back:hover{color:#ffe785}
+body:not(.opening) .room-back{opacity:0;pointer-events:none}
+body:not(.opening) nav.on~.room-back,.room-back:focus-visible,body:not(.opening) nav:focus-within~.room-back{opacity:1;pointer-events:auto}
+@media(max-height:520px){.room-back{min-height:32px;font-size:12px}}
+</style><script src="../portal-assets/game-return.js?v=2026.12.23.1" data-cabin-return defer></script>
+</head><body class="opening">
+<main id="stage" aria-label="陈陈老师辞职养猪记，点击画面或按空格播放">
+<canvas width="1920" height="1080" id="film"></canvas><svg viewBox="0 0 1280 720" id="words"></svg>
+<nav id="bar" aria-label="教师控制栏">
+<button id="prev">上一步</button><output id="progress"></output><button id="forward">下一步</button><select id="choose" aria-label="场景选择"></select><button id="auto" aria-pressed="false">连续称重</button><button id="pause">暂停</button><button id="again">重播本段</button><button id="reset">从头</button><button id="mute">静音</button><button id="mix">音量</button><button id="full">全屏</button><button id="egg">结尾彩蛋</button></nav>
+<a class="room-back" href="../cabin.html">← 返回小屋</a>
+<div id="veil">正在准备小剧场…</div></main>
+<dialog id="mixer"><h2>课堂音量</h2><div id="sliders"></div><button id="done">完成</button></dialog>
+<script src="art.js"></script><script src="gsap.min.js"></script><script src="sound.js"></script><script src="stage.js"></script><script src="scenes.js"></script><script src="control.js"></script></body></html>

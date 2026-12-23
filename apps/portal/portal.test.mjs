@@ -6,8 +6,8 @@ import {fileURLToPath} from 'node:url';
 import {GAMES} from './catalog.mjs';
 const repo=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'../..'),site=path.join(repo,'site');
 test('Every catalog item has an existing game, unique cover, and real rendered link',async()=>{
-  assert.equal(new Set(GAMES.map(g=>g.id)).size,18);
-  assert.equal(new Set(GAMES.map(g=>g.image)).size,18);
+  assert.equal(new Set(GAMES.map(g=>g.id)).size,19);
+  assert.equal(new Set(GAMES.map(g=>g.image)).size,19);
   const html=await fs.readFile(path.join(site,'games/index.html'),'utf8');
   for(const game of GAMES){
     await fs.access(path.join(site,game.path,game.path.endsWith('/')?'index.html':''));
@@ -35,7 +35,7 @@ test('Original game routes and their return integration remain present',async()=
   assert(cabin.includes(`const PAGE_VERSION = '${version}'`));
 });
 test('Catalog categories retain every game exactly once',()=>{
-  assert.equal(GAMES.filter(g=>g.category==='numbers').length,9);
+  assert.equal(GAMES.filter(g=>g.category==='numbers').length,10);
   assert.equal(GAMES.filter(g=>g.category==='geometry').length,8);
   assert.equal(GAMES.filter(g=>g.category==='language').length,1);
   assert(GAMES.every(g=>['numbers','geometry','language'].includes(g.category)));
@@ -54,4 +54,17 @@ test('Flag detective connects the gallery, shortcut and both cabin interaction m
     assert(html.includes(file));
     await fs.access(path.join(site, game.path, file));
   }
+});
+
+test('Pig farm story has its classroom controls, gallery and both cabin entry points',async()=>{
+  const game=GAMES.find(g=>g.id==='pigfarm');
+  assert.equal(game.path,'pig-farm/');
+  assert.equal(game.category,'numbers');
+  const cabin=await fs.readFile(path.join(site,'cabin.html'),'utf8');
+  for(const hook of ['class="gameShelfLink" href="pig-farm/"','pig-farm-entrance','regMagic(pigScale,','root: pigScale','animateScalePig(time);']) assert(cabin.includes(hook),hook);
+  const read=file=>fs.readFile(path.join(site,game.path,file),'utf8');
+  assert((await read('index.html')).includes('href="../cabin.html"'));
+  assert((await read('scenes.js')).includes('masses=[1,3,5,7,9,11]'));
+  assert((await read('control.js')).includes('KeyE:actions.egg'));
+  assert((await read('art.js')).includes('data:image/webp;base64,'));
 });

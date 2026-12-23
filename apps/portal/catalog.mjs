@@ -1,4 +1,5 @@
 export const GAMES = [
+  {id:'pigfarm',title:'陈陈老师辞职养猪记',description:'刚称完六头小猪，电子秤就坏了！看看体重记录，帮陈陈老师推一推，第100头小猪有多重？',category:'numbers',image:'game-pig-farm.webp',path:'pig-farm/'},
   {id:'flags',title:'旗语小侦探',description:'跟着小旗手学旗语，破译九个动作藏着的悄悄话。试试给同一个符号换个约定，看看计算结果怎么变。',category:'numbers',image:'game-flag-detective.webp',path:'flag-detective/'},
   {id:'pythagoras',title:'勾股定理 · 看见证明',description:'分步控制拼接、梯形、等积变换与相似证明，在真实几何中看懂面积关系。',category:'geometry',image:'game-pythagoras.svg',path:'pythagoras/'},
   {id:'juice',title:'乐乐喝果汁',description:'选一口、兑满水，对照两只杯子，看懂果汁与水的分数变化。',category:'numbers',image:'game-juice.svg',path:'juice-fractions/'},
