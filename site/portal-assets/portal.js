@@ -1,4 +1,4 @@
-import {GAMES} from './catalog.js?v=2026.12.23.1';
+import {GAMES} from './catalog.js?v=2026.12.24.1';
 
 const ROOT = new URL('../', import.meta.url);
 const page = document.body.dataset.page;

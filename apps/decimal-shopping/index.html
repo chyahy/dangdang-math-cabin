@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="zh-CN"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>一点都不能少 · 陈陈老师的天价购物之旅</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:#11142a;color:#fff8de;display:grid;place-items:center;height:100vh;height:100dvh;overflow:hidden;font:700 clamp(14px,1.25vw,26px) 'Microsoft YaHei',sans-serif;user-select:none}
+main{width:min(100vw,177.777778vh);width:min(100vw,177.777778dvh);aspect-ratio:16/9;position:relative;overflow:hidden;touch-action:manipulation}
+canvas,#loading{position:absolute;inset:0;width:100%;height:100%}canvas{cursor:pointer;outline:none}
+#loading{display:grid;place-content:center;text-align:center;font-size:1.65em;background:radial-gradient(ellipse at top,#295d63,#112839);z-index:5}
+progress{accent-color:#ffcb42;width:100%;margin-top:1em;height:.48em}
+[hidden]{display:none!important}
+button,select{cursor:pointer;min-height:2.65em;font:inherit;border:0;padding:.45em .8em;color:#fff8de;background:#36515d;border-radius:.84em;white-space:nowrap}
+button:enabled:hover,select:hover{background:#526777}button:focus-visible,select:focus-visible{outline:3px solid #ffd785}
+button:disabled{opacity:.39;cursor:default}
+#next,#ok{background:#ffcf53;color:#3c2131}
+#egg{background:#73486d}
+nav{position:absolute;bottom:1.7%;background:#102937f7;border:1px solid #fff2cd54;box-shadow:0 6px 25px #12102460;display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:.33em;left:50%;width:max-content;max-width:98%;padding:.5em;border-radius:1.2em;transform:translate(-50%,140%);opacity:0;pointer-events:none;transition:.2s}
+nav.on,nav:focus-within{transform:translate(-50%,0);pointer-events:auto;opacity:1}
+#count{color:#ffda80;margin:0 .27em;white-space:nowrap}#chapter{width:8em}#jump{width:10.7em}
+dialog{border:2px solid #ffcf53;border-radius:1.4em;background:#112c3e;color:#fff5dd;min-width:min(90vw,26em);padding:1.4em}dialog::backdrop{background:#111b2a9c}
+label{display:flex;align-items:center;justify-content:space-between;gap:1em;margin:1.2em 0}input{width:68%;accent-color:#ffcf53;height:2em}#ok{float:right}h2{margin:0}
+@media(max-width:1080px){nav{font-size:13px}button,select{padding:.45em .64em}}
+@media(max-width:600px){nav{font-size:11px}button,select{padding:.42em .55em}}
+
+.room-back{position:absolute;top:2%;left:1.5%;color:#fff9e9;background:#113e46f2;text-decoration:none;border-radius:2em;padding:.6em 1em;box-shadow:0 3px 0 #1f1427}
+body:not(.poster) .room-back{opacity:0;pointer-events:none}
+body:not(.poster) nav.on~.room-back,body:not(.poster) .room-back:focus-visible{opacity:1;pointer-events:auto}
+@media(max-height:490px){.room-back{font-size:12px}}
+</style></head>
+<body class="poster"><main id="screen" aria-label="一点都不能少 · 互动课堂">
+<canvas id="film" width="1920" height="1080" aria-label="点击画面或按空格继续，按数字一、二、三选章"></canvas>
+<nav id="panel" aria-label="教师工具">
+<button id="prev">上一步</button><output id="count"></output><button id="next">下一步</button>
+<select id="chapter" aria-label="选择章节"><option>① 天价购物</option><option>② 非整勿扰</option><option>③ 离谱退款</option></select>
+<select id="jump" aria-label="剧情选择"></select>
+<button id="pause">暂停</button><button id="repeat">重播本段</button><button id="reset">本章重来</button><button id="mute">静音</button><button id="vol">音量</button><button id="full">全屏</button><button id="egg">退款彩蛋</button>
+</nav>
+<a href="../cabin.html" class="room-back">← 返回小屋</a>
+<div id="loading"><div id="status">陈陈老师正在备货</div><progress id="load" value="0" max="1"></progress></div>
+</main>
+<dialog id="mixer"><h2>课堂音量</h2><label>背景音乐<input id="bg" type="range" min="0" max="100" value="16"></label><label>卡通音效<input id="fx" type="range" min="0" max="100" value="56"></label><button id="ok">完成</button></dialog>
+<script src="gsap.min.js"></script><script src="art.js"></script><script src="media.js"></script><script src="stage.js"></script><script src="market.js"></script><script src="match.js"></script><script src="refund.js"></script><script src="director.js"></script>
+</body></html>

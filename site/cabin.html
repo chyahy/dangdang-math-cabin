@@ -1321,6 +1321,7 @@
         <div class="gameShelfPanel">
             <h2 class="gameShelfTitle">课堂游戏</h2>
             <nav id="gameShelfList" class="gameShelfList" aria-label="选择游戏">
+                <a class="gameShelfLink" href="decimal-shopping/"><span class="gameShelfIcon"><img src="portal-assets/game-decimal-shopping.webp" alt="" width="32" height="20"></span><span>一点都不能少 · 天价购物</span><span class="gameShelfGo">›</span></a>
                 <a class="gameShelfLink" href="pig-farm/"><span class="gameShelfIcon"><img src="portal-assets/game-pig-farm.webp" alt="" width="32" height="20"></span><span>陈陈老师辞职养猪记</span><span class="gameShelfGo">›</span></a>
                 <a class="gameShelfLink" href="flag-detective/"><span class="gameShelfIcon"><img src="portal-assets/game-flag-detective.webp" alt="" width="32" height="20"></span><span>旗语小侦探</span><span class="gameShelfGo">›</span></a>
                 <a class="gameShelfLink" href="pythagoras/"><span class="gameShelfIcon">a²</span><span>勾股定理 · 看见证明</span><span class="gameShelfGo">›</span></a>
@@ -1365,7 +1366,7 @@
     <script>
         (function () {
             'use strict';
-            const PAGE_VERSION = '2026.12.23.1';
+            const PAGE_VERSION = '2026.12.24.1';
 
             async function refreshWhenSiteUpdates() {
                 if (!/^https?:$/.test(location.protocol)) return;
@@ -2016,6 +2017,7 @@
             const STUMPS = [[7.6, -5.8], [-8.2, 3.6], [-6.5, -8.5]];
             function yardSpotFree(x, z) {
                 if (HOMEWORK_STUDENTS.some(s => Math.hypot(x - s.x, z - s.z) < 0.8)) return false;
+                if (Math.hypot(x+2.42,z-5.68)<1.22) return false; // 收银台
                 if (Math.hypot(x-4.2,z-5.7)<2.4) return false; // 门边几何展台的观察空间
                 if (x > -5.05 && x < 5.05 && z > -5.05 && z < 5.05) return false;
                 if (x > -1.35 && x < 1.35 && z > 4.35 && z < 5.3) return false;
@@ -4188,6 +4190,49 @@
             }
 
             /* 二楼床边的信号旗架，沿用小屋的悬停、靠近和第一人称交互。 */
+            /* 门旁的小超市。点收银机，狸花猫先跳起来，再进入小数课堂。 */
+            const SHOP_HOME = V(-2.42, 0, 5.68);
+            const shopTill = new THREE.Group();
+            shopTill.name = 'decimal-shopping-entrance';
+            shopTill.position.copy(SHOP_HOME);
+            shopTill.rotation.y = .76;
+            scene.add(shopTill);
+            const shopPart = (w,h,d,color,x,y,z) =>
+                put(new THREE.Mesh(new THREE.BoxGeometry(w,h,d),LITMAT(color)),x,y,z,0,0,0,shopTill);
+            shopPart(1.38,.65,.68,0x137866,0,.345,0);
+            shopPart(1.49,.09,.76,0xf0a654,0,.072,0);
+            shopPart(1.52,.105,.82,0xffdc8a,0,.705,0);
+            for(let i=-3;i<=3;i++)shopPart(.205,.145,.041,i%2?0xff673c:0xfff1cd,i*.205,.58,.349);
+            shopPart(.51,.215,.39,0x8fdec0,.405,.87,.14);
+            shopPart(.48,.29,.086,0x17424a,.405,1.09,.088);
+            shopPart(.387,.157,.01,0xb3fff1,.405,1.09,.135);
+            for(let i=0;i<4;i++)shopPart(.074,.03,.085,i===3?0xff564b:0xfff0bf,.237+.11*i,.99,.259);
+            const clerkTexture = new THREE.TextureLoader().load('portal-assets/shopping-cashier.webp');
+            const clerkCard = put(new THREE.Mesh(new THREE.PlaneGeometry(1.04,1.2),
+                new THREE.MeshBasicMaterial({map:clerkTexture,alphaTest:.35,side:THREE.DoubleSide})),
+                -.225,1.33,-.174,0,0,0,shopTill);
+            shopTill.userData.aimLabel = '找狸花猫结账，进入《一点都不能少》';
+            shopTill.userData.sfx = 'magic';
+            let shoppingTimer = null, shoppingStart = 0;
+            function enterShopping(sound=true) {
+                if(shoppingTimer!==null)return;
+                if(sound)SND.play('magic');
+                shoppingStart=performance.now();
+                shoppingTimer=setTimeout(()=>{
+                    location.href=location.protocol==='file:'?'https://dangdanglaoshi.cn/decimal-shopping/':
+                        new URL('decimal-shopping/',location.href).href;
+                },geometryReduceMotion?0:490);
+            }
+            function animateShopTill(time) {
+                if(geometryReduceMotion)return;
+                const q=shoppingTimer===null?0:Math.min(1,(performance.now()-shoppingStart)/490);
+                clerkCard.position.y=1.33+.28*Math.sin(Math.PI*q);
+                clerkCard.rotation.z=.045*Math.sin(time*2.6)+.16*Math.sin(Math.PI*2*q);
+            }
+            regMagic(shopTill,()=>enterShopping(false));
+            addEventListener('pageshow',()=>{clearTimeout(shoppingTimer);shoppingTimer=null;});
+
+
             /* 二楼的小猪秤。轻触后小猪弹起，再打开课堂故事。 */
             const PIG_HOME = V(3.18, FY + .82, -.54);
             const pigScale = new THREE.Group(), scalePig = new THREE.Group();
@@ -9677,6 +9722,7 @@
             let viewMode = 'fixed';
             const FIX_LOOK = V(0, 2.2, 0); let fixYaw = Math.atan2(9.5, 11.5); let fixPitch = Math.asin(5.0 / Math.hypot(9.5, 5.0, 11.5)); let fixDist = Math.hypot(9.5, 5.0, 11.5);
             const solidBoxes = [
+                { x1: SHOP_HOME.x-.77, z1: SHOP_HOME.z-.77, x2: SHOP_HOME.x+.77, z2: SHOP_HOME.z+.77 },
                 { x1: NUMBER_LINE_HOME.x-1.05, z1: NUMBER_LINE_HOME.z-.45, x2: NUMBER_LINE_HOME.x+1.05, z2: NUMBER_LINE_HOME.z+.45 },
                 { x1: -4.85, z1: 3.80, x2: -0.78, z2: 4.20 }, { x1: 0.78, z1: 3.80, x2: 4.85, z2: 4.20 },
                 { x1: -4.20, z1: -4.85, x2: 4.20, z2: -3.80 }, { x1: -4.20, z1: -4.85, x2: -3.80, z2: 4.85 },
@@ -9751,6 +9797,7 @@
             function toggleLamp() { lampLit = !lampLit; SND.play('lamp'); }
             const fireMagic = o => { SND.play(o.userData.sfx || 'toggle'); o.userData.onClick(); };
             const interactables = [
+                { root: shopTill, x: SHOP_HOME.x, z: SHOP_HOME.z, minY: -.3, maxY: 1.99, r: 1.9, label: shopTill.userData.aimLabel, act: enterShopping },
                 { root: pigScale, x: PIG_HOME.x, z: PIG_HOME.z, minY: FY-.4, maxY: FY+1.5, r: 1.75, label: pigScale.userData.aimLabel, act: enterPigFarm },
                 { root: flagRack, x: FLAG_HOME.x, z: FLAG_HOME.z, minY: FY-.4, maxY: FY+1.5, r: 1.9, label: flagRack.userData.aimLabel, act: enterFlags },
                 { root: juiceG, x: JUICE_HOME.x, z: JUICE_HOME.z, minY: FY-.4, maxY: FY+1.5, r: 1.7, label: '拿起果汁杯，进入乐乐喝果汁', act: () => openJuiceLesson(true) },
@@ -11496,6 +11543,7 @@
                 updateMultiplePrompt();
                 updateMathCamp(dt,time);
                 updateRotationBoard(dt,time);
+                animateShopTill(time);
                 animateScalePig(time);
                 waveFlags(time);
                 updateSliceLab(dt,time);

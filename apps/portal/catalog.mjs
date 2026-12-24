@@ -1,4 +1,5 @@
 export const GAMES = [
+  {id:'shopping',title:'一点都不能少 · 陈陈老师的天价购物之旅',description:'狸花猫一挥爪，四件零食怎么收了200元？对照小票找出问题，再给小数选搭档，试试怎样凑整算得快。',category:'numbers',image:'game-decimal-shopping.webp',path:'decimal-shopping/'},
   {id:'pigfarm',title:'陈陈老师辞职养猪记',description:'刚称完六头小猪，电子秤就坏了！看看体重记录，帮陈陈老师推一推，第100头小猪有多重？',category:'numbers',image:'game-pig-farm.webp',path:'pig-farm/'},
   {id:'flags',title:'旗语小侦探',description:'跟着小旗手学旗语，破译九个动作藏着的悄悄话。试试给同一个符号换个约定，看看计算结果怎么变。',category:'numbers',image:'game-flag-detective.webp',path:'flag-detective/'},
   {id:'pythagoras',title:'勾股定理 · 看见证明',description:'分步控制拼接、梯形、等积变换与相似证明，在真实几何中看懂面积关系。',category:'geometry',image:'game-pythagoras.svg',path:'pythagoras/'},
