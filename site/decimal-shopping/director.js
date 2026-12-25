@@ -3,15 +3,19 @@ const scenes=[
 ['开场',0],
 ['心情特别好',3.5],['请大家吃零食',2.5],['预算揭晓',6.4],
 ...goods.map((name,i)=>[name+' · '+prices[i]+'元',2.9]),
-['教学经验',2.15],['不会超支',2.2],['欢迎光临',2.35],['扫码入账',4.6],['照镜子',2.4],['发现黑点',2.25],['准备扑击',2.3],
+// Preserve the scene IDs used by animation and audio cues.
+null,null,
+['欢迎光临',2.35],['扫码入账',4.6],['照镜子',2.4],['发现黑点',2.25],['准备扑击',2.3],
 ['拍飞小数点',4.48],['搞定',1.5],['收银合计',1.8],['刷卡付款',2.3],['扣款惊魂',4.1],['多少元',1.45],['巧克力',1.83],['巧克力工厂',2.35],['一脸无辜',2.03],['紧急求助',1.88],['对比清单',2.3],['小数点归位',3.5],['揭示课题',2.25],['原价列式',2.3],['准备列竖式',1.85],['按住笔',1.95],['你行你上',2.25],
 ['幕布开启',3.15],['主持人登台',2.4],['节目规则',1.55],['凑整目标',2.4],['选手登场',5],['有请 2.2',2.25],['4.4 来试试',1.95],['第一次结果',2.65],['5.6 来试试',1.97],['第二次结果',2.96],['点选搭档',1.95],['击掌',2.2],['配对成功',2.15],['剩下的两位',1.85],['第二对',2.2],['回到原式',2],['加法交换律',2.6],['加法结合律',2.05],['合并两组',1.91],['总金额',1.32],['凑整口诀',1.6],['小数点',1.6],
 ['拍下小票',1.4],['正确金额',1.1],['实际扣款',1.05],['退钱',.85],['核算退款',1.45],['办理退款',1.28],['数学真重要',1.32],['谢谢你们',1.1],['又见小黑点',1.95],['重新输入',1.64],['退款凭证',2.35],['看清金额',3.95],['又放错了',1.55],['追逐定格',1.94],['课后挑战',1.04],['核对余额',.95]
 ];
 const starts=[1,32,54],ends=[31,53,69],chapterOf=i=>i<32?0:i<54?1:2;
+const playlist=scenes.flatMap((scene,id)=>scene?[id]:[]);
+const chapters=starts.map((start,i)=>playlist.filter(id=>id>=start&&id<=ends[i]));
 const cues={
 1:'1.8 merge',2:'0.15 card 0.6 coins',3:'0.16 light 1.93 win 2.1 coins 3.13 off 3.6 crow',
-8:'0.5 merge',9:'0.2 paid',10:'0.3 meow',11:'0.51 scan 1.48 scan 2.45 scan 3.42 scan',12:'0.42 coins',13:'0 off 0.14 suspense',14:'0.65 meow',
+10:'0.3 meow',11:'0.51 scan 1.48 scan 2.45 scan 3.42 scan',12:'0.42 coins',13:'0 off 0.14 suspense',14:'0.65 meow',
 15:'0.45 paw 0.5 bounce 1.63 paw 1.68 bounce 2.52 paw 2.57 bounce 3.12 paw 3.17 bounce',
 16:'0.27 meow',17:'0.28 keys 1.11 scan',18:'0.26 card 1.06 paid',19:'0 off 0.04 fail 1.04 glass 1.78 fall',20:'0.1 glass',21:'0.1 card',22:'0.1 fall',23:'0.56 meow',24:'0.2 merge',25:'0.2 card',26:'0.2 bounce 0.65 bounce 1.24 bounce 1.92 paw',27:'0.09 merge 0.86 win',28:'0.3 card',29:'0.19 card',30:'0.23 paw 0.61 meow',31:'1.3 light',
 32:'0 off 0.25 paw 0.61 stage 0.67 light 1.46 clap',33:'0.2 merge',35:'0.4 paid',36:'0.2 bounce 1.25 light 2.54 fall 3.13 card 3.86 coins',37:'0.14 light',38:'0.13 merge',39:'0.15 fail 0.89 spring',40:'0.13 merge',41:'0.15 fail 1.41 spring',42:'0.15 light',43:'0.05 merge 1.52 paw 1.72 paid',44:'0 pop 0.1 win 0.33 clap',45:'0.3 meow',46:'0.08 merge 1.43 win 1.61 pop',47:'0 off 0.19 card',48:'0.12 merge 1.54 paid',49:'0.43 merge',50:'0.13 merge 0.82 merge',51:'0.21 win',52:'0.15 light',53:'0.05 paid',
@@ -41,7 +45,7 @@ function updateUI(){
  document.body.classList.toggle('poster',n===0);
  document.querySelector('.room-back').hidden=window.self!==window.top;
  let ch=chapterOf(n);
- $('count').textContent=(n? n-starts[ch]+1:0)+' / '+(ends[ch]-starts[ch]+1);
+ $('count').textContent=(chapters[ch].indexOf(n)+1)+' / '+chapters[ch].length;
  $('chapter').selectedIndex=ch;$('jump').value=n;
  $('prev').disabled=n===0;$('next').disabled=!stopped&&(running||n===42||ends.includes(n));
  $('pause').textContent=stopped?'继续':'暂停';$('mute').textContent=muted?'开声音':'静音';
@@ -60,9 +64,9 @@ function pause(){stopped=!stopped;last=0;stopped?ac?.suspend():wake();updateUI()
 function next(){
  if(stopped)return pause();
  if(running||ends.includes(n)||n===42)return;
- jumpTo(n+1)
+ jumpTo(playlist[playlist.indexOf(n)+1])
 }
-function back(){if(n>0)jumpTo(n-1,true)}
+function back(){if(n>0)jumpTo(playlist[playlist.indexOf(n)-1],true)}
 function choose(i){
  if(n!==42||running||stopped||wrong>0||i<1||i>3)return;
  if(i===3)jumpTo(43);else{picked=i;wrong=1.28;play('fail');render()}
@@ -85,7 +89,8 @@ const actions={prev:back,next,pause,repeat:()=>jumpTo(n),reset:()=>jumpTo(starts
 for(let [id,fn] of Object.entries(actions))$(id).onclick=ev=>{ev.target.blur();act(fn);if(['mute','pause','full'].includes(id))toolbar();else closeBar()};
 for(let i=0;i<3;i++){
  let group=document.createElement('optgroup');group.label=$('chapter').options[i].text;
- for(let j=i===0?0:starts[i];j<=ends[i];j++)group.append(new Option(scenes[j][0],j));$('jump').append(group)
+ if(i===0)group.append(new Option(scenes[0][0],0));
+ for(const j of chapters[i])group.append(new Option(scenes[j][0],j));$('jump').append(group)
 }
 for(let id of ['chapter','jump'])$(id).onchange=ev=>{ev.target.blur();jumpTo(id==='chapter'?starts[ev.target.selectedIndex]:+ev.target.value);closeBar()};
 $('ok').onclick=()=>mixer.close();mixer.onclose=()=>{last=0;if(!stopped)wake();closeBar()};

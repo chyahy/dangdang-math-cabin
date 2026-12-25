@@ -54,18 +54,17 @@ function outside(){
  txt('20 元……',902,363,48,ink,7,milk)
  }}
 function shopping(){
- let i=min(3,n-4),moving=n<=7,q=moving?e(0,.84):1,d=(i+q)*324;
+ let i=n-4,q=e(0,.84),d=(i+q)*324;
  for(let j=0;j<2;j++)pic('aisle',640-(d%1280)+1280*j,360,1281,720);
  fill('#24102e20');for(let j=0;j<4;j++)sp('spark',((j*523+2600-d*1.62)%1640)-130,78+j%2*32,38);
- let roll=moving&&t<.74,step=sin(t*14.7),p=part(1.67,2.35),land=moving?hit(2.31,2.42,2.81):0;
+ let roll=t<.74,step=sin(t*14.7),p=part(1.67,2.35),land=hit(2.31,2.42,2.81);
  let x=288-81*(1-q),y=666;
  shade(446,668,335);
- actor(roll?(step>0?'push1':'push2'):moving&&t<1.5?'reach':moving?'chen':n===8?'hair':'chen',x,y-(roll?abs(step)*11:0),488,.023*sin(u*3),1+.034*land);
+ actor(roll?(step>0?'push1':'push2'):t<1.5?'reach':'chen',x,y-(roll?abs(step)*11:0),488,.023*sin(u*3),1+.034*land);
  g(x+241,670+(roll?3*sin(t*44):0),-.052*land,1+.024*land,1-.067*land);
- for(let j=0;j<(moving?i:4);j++)sp(items[j],-56+56*j,-206+(j%2)*20,119,[-.34,.15,-.09,.33][j]);
+ for(let j=0;j<i;j++)sp(items[j],-56+56*j,-206+(j%2)*20,119,[-.34,.15,-.09,.33][j]);
  pic('cart',0,0,361,292,0,.5,1);
- if(moving&&p===1)sp(items[i],-56+i*56,-206+(i%2)*20,119,[-.34,.15,-.09,.33][i]);end();
- if(moving){
+ if(p===1)sp(items[i],-56+i*56,-206+(i%2)*20,119,[-.34,.15,-.09,.33][i]);end();
  let z=pop(.52,.52),x0=884;
  if(z>0&&p<1){let px=mix(x0,473+56*i,p),py=mix(311,464+20*(i%2),p)-192*sin(PI*p);
  if(t<1.69){g(px,py,0,z);oval(0,0,154,153,'#fff4c7df',ink,6);stars(0,0,165,144,8);end()}
@@ -73,8 +72,6 @@ function shopping(){
  if(t>.6){g(934,554,-.041,pop(.62));box(-244,-64,488,128,28,milk,ink,7);txt(goods[i],-120,0,52,teal);txt(prices[i]+'元',98,0,71,red);end()}
  if(t>2.26)stars(534,465,178,141,6,47);
  if(n===4)iris(0,.38)
- }else if(n===8)say(['凭借我多年的','数学教学经验……'],855,208,.18,58,-1);
- else{stars(262,277,141,128);say(['这些东西绝对','不会超过20块钱！'],842,204,.18,62,-1,true)}
 }
 function desk(y=540){
  box(-15,y,1310,800-y,0,grad(y,720-y,'#227964','#0e4648'),ink,6);
